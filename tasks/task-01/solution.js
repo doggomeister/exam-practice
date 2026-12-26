@@ -1,87 +1,30 @@
-// Практическое задание 1 (нумерация по разделу «Практические вопросы»)
+// Задание 1. Сложение A + B, 7 тестов, alert при ошибке
 
-var ExamUtils = (function () {
-  class ValidationError extends Error {
-    constructor(message) {
-      super(message);
-      this.name = 'ValidationError';
-    }
+class ValidationError extends Error {}
+
+function parseNumber(value, name) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string') {
+    const s = value.trim().replace(',', '.');
+    if (s !== '' && /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return Number(s);
   }
+  throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
+}
 
-  function isFiniteNumber(value) {
-    return typeof value === 'number' && Number.isFinite(value);
+function add(a, b) {
+  return parseNumber(a, 'A') + parseNumber(b, 'B');
+}
+
+function addWithAlert(a, b, notify) {
+  try {
+    return add(a, b);
+  } catch (error) {
+    const show = notify || (typeof alert === 'function' ? alert : console.warn);
+    show(error.message);
+    return null;
   }
-
-  // Принимает число или числовую строку (в т.ч. с запятой), иначе бросает ValidationError.
-  function parseNumber(value, fieldName) {
-    const name = fieldName || 'значение';
-    if (typeof value === 'number') {
-      if (!Number.isFinite(value)) {
-        throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
-      }
-      return value;
-    }
-    if (typeof value === 'string') {
-      const normalized = value.trim().replace(',', '.');
-      if (normalized === '' || !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(normalized)) {
-        throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
-      }
-      const number = Number(normalized);
-      if (!Number.isFinite(number)) {
-        throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
-      }
-      return number;
-    }
-    throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
-  }
-
-  function ensureFiniteResult(value, message) {
-    if (!Number.isFinite(value)) {
-      throw new ValidationError(message || 'Результат вычисления не является конечным числом');
-    }
-    return value;
-  }
-
-  // Выполняет fn; при ошибке показывает alert и возвращает { ok: false, error }.
-  // В браузере используется настоящий alert, в тестах можно передать свою функцию.
-  function handleWithAlert(fn, alertFn) {
-    try {
-      return { ok: true, value: fn() };
-    } catch (error) {
-      const message = error && error.message ? error.message : String(error);
-      const notify = typeof alertFn === 'function'
-        ? alertFn
-        : (typeof globalThis !== 'undefined' && typeof globalThis.alert === 'function'
-          ? globalThis.alert.bind(globalThis)
-          : function (text) { console.warn('[ALERT]', text); });
-      notify(message);
-      return { ok: false, error: message };
-    }
-  }
-
-  return { ValidationError, parseNumber, ensureFiniteResult, handleWithAlert, isFiniteNumber };
-})();
-
-var task01Addition = (function () {
-  const { parseNumber, ensureFiniteResult } = ExamUtils;
-
-  function add(a, b) {
-    const x = parseNumber(a, 'A');
-    const y = parseNumber(b, 'B');
-    return ensureFiniteResult(x + y, 'Результат сложения слишком велик');
-  }
-
-  return { add };
-})();
+}
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = {
-    ExamUtils: ExamUtils,
-    task01Addition: task01Addition,
-    ValidationError: ExamUtils.ValidationError,
-    handleWithAlert: ExamUtils.handleWithAlert,
-    parseNumber: ExamUtils.parseNumber,
-    ensureFiniteResult: ExamUtils.ensureFiniteResult,
-    isFiniteNumber: ExamUtils.isFiniteNumber
-  };
+  module.exports = { add, addWithAlert, ValidationError };
 }
