@@ -3,12 +3,13 @@
 class ValidationError extends Error {}
 
 function parseNumber(value, name) {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  if (typeof value === 'string') {
-    const s = value.trim().replace(',', '.');
-    if (s !== '' && /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return Number(s);
+  if (typeof value === 'string' && value.trim() !== '') {
+    value = Number(value.trim().replace(',', '.'));
   }
-  throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
+  }
+  return value;
 }
 
 function add(a, b) {
