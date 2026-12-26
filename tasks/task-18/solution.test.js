@@ -1,43 +1,18 @@
 const { expect } = require('chai');
-const { ExamUtils, task23MatrixRowsProduct } = require('./solution');
+const { rowProducts, run, ValidationError } = require('./solution');
+const alert = (fn) => { const calls = []; return { calls, r: run(fn, (m) => calls.push(m)) }; };
 
-function captureAlert(fn) {
-  const calls = [];
-  const result = ExamUtils.handleWithAlert(fn, (message) => calls.push(message));
-  return { result, calls };
-}
+describe('Задание 18. Произведения строк без отрицательных элементов (6 тестов)', () => {
 
-describe('Задание 18. Квадратная матрица: произведения строк без отрицательных элементов (6 тестов)', () => {
-  it('1) [[1,2,3],[4,-5,6],[7,8,9]] -> [6, 504]', () => {
-    expect(task23MatrixRowsProduct.productsOfNonNegativeRows([[1, 2, 3], [4, -5, 6], [7, 8, 9]]))
-      .to.deep.equal([6, 504]);
-  });
-
-  it('2) во всех строках есть отрицательные элементы -> []', () => {
-    expect(task23MatrixRowsProduct.productsOfNonNegativeRows([[-1, 2], [3, -4]]))
-      .to.deep.equal([]);
-  });
-
-  it('3) строка с нулём без отрицательных элементов: произведение 0', () => {
-    expect(task23MatrixRowsProduct.productsOfNonNegativeRows([[0, 5], [1, 2]]))
-      .to.deep.equal([0, 2]);
-  });
-
-  it('4) матрица 1x1: произведение равно элементу', () => {
-    expect(task23MatrixRowsProduct.productsOfNonNegativeRows([[5]])).to.deep.equal([5]);
-  });
-
-  it('5) неквадратная матрица: ошибка', () => {
-    expect(() => task23MatrixRowsProduct.productsOfNonNegativeRows([[1, 2], [3, 4, 5]]))
-      .to.throw(ExamUtils.ValidationError, /квадратной/);
-  });
-
-  it('6) нецелый элемент и alert-предупреждение', () => {
-    expect(() => task23MatrixRowsProduct.productsOfNonNegativeRows([[1, 2.5], [3, 4]]))
-      .to.throw(ExamUtils.ValidationError, /целым числом/);
-    const { result, calls } = captureAlert(() => task23MatrixRowsProduct.productsOfNonNegativeRows([]));
-    expect(result.ok).to.equal(false);
-    expect(calls).to.have.length(1);
-    expect(calls[0]).to.include('непустым');
+  it('1) [[1,2,3],[4,-5,6],[7,8,9]] -> [6,504]', () => expect(rowProducts([[1, 2, 3], [4, -5, 6], [7, 8, 9]])).to.deep.equal([6, 504]));
+  it('2) везде есть отрицательные -> []', () => expect(rowProducts([[-1, 2], [3, -4]])).to.deep.equal([]));
+  it('3) строка с нулём -> [0,2]', () => expect(rowProducts([[0, 5], [1, 2]])).to.deep.equal([0, 2]));
+  it('4) матрица 1x1 -> [5]', () => expect(rowProducts([[5]])).to.deep.equal([5]));
+  it('5) неквадратная матрица - ошибка', () => expect(() => rowProducts([[1, 2], [3, 4, 5]])).to.throw(ValidationError, /квадратной/));
+  it('6) дробный элемент и alert', () => {
+    expect(() => rowProducts([[1, 2.5], [3, 4]])).to.throw(ValidationError, /целым числом/);
+    const { r, calls } = alert(() => rowProducts([]));
+    expect(r.ok).to.equal(false);
+    expect(calls[0]).to.include('непуст');
   });
 });

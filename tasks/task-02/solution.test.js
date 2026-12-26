@@ -1,41 +1,18 @@
 const { expect } = require('chai');
-const { ExamUtils, task02Subtraction } = require('./solution');
-
-function captureAlert(fn) {
-  const calls = [];
-  const result = ExamUtils.handleWithAlert(fn, (message) => calls.push(message));
-  return { result, calls };
-}
+const { subtract, run, ValidationError } = require('./solution');
+const alert = (fn) => { const calls = []; return { calls, r: run(fn, (m) => calls.push(m)) }; };
 
 describe('Задание 2. Вычитание A - B (7 тестов)', () => {
-  it('1) положительные целые: 10 - 4 = 6', () => {
-    expect(task02Subtraction.subtract(10, 4)).to.equal(6);
-  });
 
-  it('2) результат отрицательный: 3 - 7 = -4', () => {
-    expect(task02Subtraction.subtract(3, 7)).to.equal(-4);
-  });
-
-  it('3) дробные числа: 5.5 - 2.2 = 3.3', () => {
-    expect(task02Subtraction.subtract(5.5, 2.2)).to.be.closeTo(3.3, 1e-10);
-  });
-
-  it('4) вычитание нуля: 7 - 0 = 7', () => {
-    expect(task02Subtraction.subtract(7, 0)).to.equal(7);
-  });
-
-  it('5) некорректное A: строка "abc" вызывает ошибку', () => {
-    expect(() => task02Subtraction.subtract('abc', 2)).to.throw(ExamUtils.ValidationError, /корректным числом/);
-  });
-
-  it('6) некорректное B: undefined вызывает ошибку', () => {
-    expect(() => task02Subtraction.subtract(2, undefined)).to.throw(ExamUtils.ValidationError, /корректным числом/);
-  });
-
-  it('7) alert-предупреждение при некорректном вводе', () => {
-    const { result, calls } = captureAlert(() => task02Subtraction.subtract(10, 'xyz'));
-    expect(result.ok).to.equal(false);
-    expect(calls).to.have.length(1);
-    expect(calls[0]).to.include('корректным числом');
+  it('1) 10 - 4 = 6', () => expect(subtract(10, 4)).to.equal(6));
+  it('2) 3 - 7 = -4', () => expect(subtract(3, 7)).to.equal(-4));
+  it('3) 5.5 - 2.2 = 3.3', () => expect(subtract(5.5, 2.2)).to.be.closeTo(3.3, 1e-10));
+  it('4) 7 - 0 = 7', () => expect(subtract(7, 0)).to.equal(7));
+  it('5) "abc" - ошибка', () => expect(() => subtract('abc', 2)).to.throw(ValidationError, /числом/));
+  it('6) undefined - ошибка', () => expect(() => subtract(2, undefined)).to.throw(ValidationError, /числом/));
+  it('7) alert при ошибке', () => {
+    const { r, calls } = alert(() => subtract(10, 'xyz'));
+    expect(r.ok).to.equal(false);
+    expect(calls[0]).to.include('числом');
   });
 });

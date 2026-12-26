@@ -1,31 +1,23 @@
-// Задание 1. Сложение A + B, 7 тестов, alert при ошибке
-
 class ValidationError extends Error {}
 
-function parseNumber(value, name) {
-  if (typeof value === 'string' && value.trim() !== '') {
-    value = Number(value.trim().replace(',', '.'));
+function run(fn, notify) {
+  try { return { ok: true, value: fn() }; }
+  catch (e) {
+    (notify || (typeof alert === 'function' ? alert : console.warn))(e.message);
+    return { ok: false, error: e.message };
   }
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new ValidationError(`Поле «${name}» должно быть корректным числом`);
+}
+
+function num(v, name = 'значение') {
+  if (typeof v === 'string' && v.trim()) v = Number(v.replace(',', '.'));
+  if (typeof v !== 'number' || !Number.isFinite(v)) {
+    throw new ValidationError(`Поле «${name}» должно быть числом`);
   }
-  return value;
+  return v;
 }
 
 function add(a, b) {
-  return parseNumber(a, 'A') + parseNumber(b, 'B');
+  return num(a, 'A') + num(b, 'B');
 }
 
-function addWithAlert(a, b, notify) {
-  try {
-    return add(a, b);
-  } catch (error) {
-    const show = notify || (typeof alert === 'function' ? alert : console.warn);
-    show(error.message);
-    return null;
-  }
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { add, addWithAlert, ValidationError };
-}
+if (typeof module !== 'undefined' && module.exports) module.exports = { add, run, ValidationError };

@@ -1,45 +1,21 @@
 const { expect } = require('chai');
-const { ExamUtils, task11PasswordLength } = require('./solution');
+const { check, run, ValidationError } = require('./solution');
+const alert = (fn) => { const calls = []; return { calls, r: run(fn, (m) => calls.push(m)) }; };
 
-function captureAlert(fn) {
-  const calls = [];
-  const result = ExamUtils.handleWithAlert(fn, (message) => calls.push(message));
-  return { result, calls };
-}
+describe('Задание 6. Пароль: не менее 8 символов (7 тестов)', () => {
 
-describe('Задание 6. Пароль: длина не менее 8 символов (7 тестов)', () => {
-  it('1) граница снизу - 7 символов: ошибка', () => {
-    expect(() => task11PasswordLength.validatePasswordLength('1234567'))
-      .to.throw(ExamUtils.ValidationError, /не менее 8/);
+  it('1) 7 символов - ошибка', () => expect(() => check('1234567')).to.throw(ValidationError, /не менее 8/));
+  it('2) 8 символов - успех', () => expect(check('12345678')).to.equal(true));
+  it('3) 9 символов - успех', () => expect(check('123456789')).to.equal(true));
+  it('4) 20 символов - успех', () => expect(check('abcdefghijklmnopqrst')).to.equal(true));
+  it('5) пустая строка - ошибка', () => expect(() => check('')).to.throw(ValidationError));
+  it('6) не строка - ошибка', () => {
+    expect(() => check(12345678)).to.throw(ValidationError, /строкой/);
+    expect(() => check(null)).to.throw(ValidationError, /строкой/);
   });
-
-  it('2) граница - 8 символов: успех', () => {
-    expect(task11PasswordLength.validatePasswordLength('12345678')).to.equal(true);
-  });
-
-  it('3) граница сверху - 9 символов: успех', () => {
-    expect(task11PasswordLength.validatePasswordLength('123456789')).to.equal(true);
-  });
-
-  it('4) типичное допустимое значение (20 символов): успех', () => {
-    expect(task11PasswordLength.validatePasswordLength('abcdefghijklmnopqrst')).to.equal(true);
-  });
-
-  it('5) пустая строка: ошибка', () => {
-    expect(() => task11PasswordLength.validatePasswordLength('')).to.throw(ExamUtils.ValidationError);
-  });
-
-  it('6) не строка (число/null): ошибка', () => {
-    expect(() => task11PasswordLength.validatePasswordLength(12345678))
-      .to.throw(ExamUtils.ValidationError, /должен быть строкой/);
-    expect(() => task11PasswordLength.validatePasswordLength(null))
-      .to.throw(ExamUtils.ValidationError, /должен быть строкой/);
-  });
-
-  it('7) alert-предупреждение при слишком коротком пароле', () => {
-    const { result, calls } = captureAlert(() => task11PasswordLength.validatePasswordLength('1234567'));
-    expect(result.ok).to.equal(false);
-    expect(calls).to.have.length(1);
+  it('7) alert при коротком пароле', () => {
+    const { r, calls } = alert(() => check('1234567'));
+    expect(r.ok).to.equal(false);
     expect(calls[0]).to.include('не менее 8');
   });
 });

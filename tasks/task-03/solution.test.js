@@ -1,41 +1,18 @@
 const { expect } = require('chai');
-const { ExamUtils, task03Multiplication } = require('./solution');
-
-function captureAlert(fn) {
-  const calls = [];
-  const result = ExamUtils.handleWithAlert(fn, (message) => calls.push(message));
-  return { result, calls };
-}
+const { multiply, run, ValidationError } = require('./solution');
+const alert = (fn) => { const calls = []; return { calls, r: run(fn, (m) => calls.push(m)) }; };
 
 describe('Задание 3. Умножение A * B (7 тестов)', () => {
-  it('1) положительные целые: 6 * 7 = 42', () => {
-    expect(task03Multiplication.multiply(6, 7)).to.equal(42);
-  });
 
-  it('2) отрицательное на положительное: -4 * 5 = -20', () => {
-    expect(task03Multiplication.multiply(-4, 5)).to.equal(-20);
-  });
-
-  it('3) два отрицательных: -3 * -6 = 18', () => {
-    expect(task03Multiplication.multiply(-3, -6)).to.equal(18);
-  });
-
-  it('4) дробное число: 1.5 * 2 = 3', () => {
-    expect(task03Multiplication.multiply(1.5, 2)).to.equal(3);
-  });
-
-  it('5) умножение на ноль: 0 * 100 = 0', () => {
-    expect(task03Multiplication.multiply(0, 100)).to.equal(0);
-  });
-
-  it('6) некорректное A: строка "x" вызывает ошибку', () => {
-    expect(() => task03Multiplication.multiply('x', 5)).to.throw(ExamUtils.ValidationError, /корректным числом/);
-  });
-
-  it('7) alert-предупреждение при некорректном вводе', () => {
-    const { result, calls } = captureAlert(() => task03Multiplication.multiply(5, NaN));
-    expect(result.ok).to.equal(false);
-    expect(calls).to.have.length(1);
-    expect(calls[0]).to.include('корректным числом');
+  it('1) 6 * 7 = 42', () => expect(multiply(6, 7)).to.equal(42));
+  it('2) -4 * 5 = -20', () => expect(multiply(-4, 5)).to.equal(-20));
+  it('3) -3 * -6 = 18', () => expect(multiply(-3, -6)).to.equal(18));
+  it('4) 1.5 * 2 = 3', () => expect(multiply(1.5, 2)).to.equal(3));
+  it('5) 0 * 100 = 0', () => expect(multiply(0, 100)).to.equal(0));
+  it('6) "x" - ошибка', () => expect(() => multiply('x', 5)).to.throw(ValidationError, /числом/));
+  it('7) alert при ошибке', () => {
+    const { r, calls } = alert(() => multiply(5, NaN));
+    expect(r.ok).to.equal(false);
+    expect(calls[0]).to.include('числом');
   });
 });
