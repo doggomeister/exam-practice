@@ -4,7 +4,8 @@
   "private": true,
   "description": "Practical exam tasks: Mocha + Chai",
   "scripts": {
-    "test": "mocha \"test/**/*.test.js\" --reporter spec"
+    "test": "mocha \"test/**/*.test.js\" --reporter spec",
+    "test:tasks": "mocha \"tasks/task-*/solution.test.js\" --reporter spec"
   },
   "devDependencies": {
     "chai": "^4.5.0",

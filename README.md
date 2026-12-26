@@ -13,19 +13,21 @@
 
 Дополнительно оформлены практические задания на тест-кейсы/чек-листы/TMS (папка `tms/`).
 
-**Итог:** `167 passing` (все тесты проходят).
+**Итог:** `167 passing` в основном наборе и `184 passing` в разбивке по папкам `tasks/`.
 
 ## Запуск
 
 ```powershell
 cd "C:\Users\Administrator\Desktop\exam-practice"
 npm test
+npm run test:tasks
 ```
 
 Открыть демонстрацию с alert: двойной клик по `demo.html` (или `start demo.html`).
 
 ## Структура
 
+- `tasks/task-01` … `tasks/task-36` — каждое практическое задание в своей отдельной папке: условие, решение, тесты и TMS-артефакты; общий указатель — `tasks/README.md`.
 - `src/solutions.js` — весь код заданий (работает в Node.js и браузере).
 - `test/01-arithmetic.test.js` — арифметика, степени, функции `mathTest`, увеличение на чётные значения.
 - `test/02-validation.test.js` — валидация пароля, логина, e-mail, телефона.
