@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Задание 1. Сложение A + B</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; }
+    label { display: block; margin-top: 12px; }
+    input { width: 100%; padding: 6px; box-sizing: border-box; }
+    button { margin-top: 14px; padding: 8px 14px; cursor: pointer; }
+    #result { margin-top: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Сложение A + B</h1>
+  <p>При некорректном вводе появится окно <code>alert()</code>.</p>
+
+  <label for="a">A</label>
+  <input id="a" value="2">
+
+  <label for="b">B</label>
+  <input id="b" value="3">
+
+  <button type="button" onclick="calculate()">Сложить</button>
+  <div id="result"></div>
+
+  <script src="add.js"></script>
+  <script>
+    function calculate() {
+      const a = document.getElementById('a').value;
+      const b = document.getElementById('b').value;
+      const result = addWithAlert(a, b);
+      const output = document.getElementById('result');
+      if (result === null) {
+        output.textContent = 'Ошибка ввода — смотрите предупреждение alert';
+      } else {
+        output.textContent = 'Результат: ' + result;
+      }
+    }
+  </script>
+</body>
+</html>

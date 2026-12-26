@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Задание 22. Чётные строки матрицы</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 560px; margin: 40px auto; }
+    textarea { width: 100%; height: 140px; padding: 8px; box-sizing: border-box; font-family: Consolas, monospace; }
+    button { margin-top: 14px; padding: 8px 14px; cursor: pointer; }
+    #result { margin-top: 14px; font-weight: bold; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h1>Чётные строки, где первый элемент больше последнего</h1>
+  <p>Введите матрицу: каждая строка с новой строки, числа через пробел или запятую.
+     Номера строк считаются с 1, выводятся только чётные строки (2, 4, 6...).</p>
+
+  <label for="matrix">Матрица</label>
+  <textarea id="matrix">9 0 1
+5 1 2
+7 0 8
+3 2 1</textarea>
+
+  <button type="button" onclick="calculate()">Показать строки</button>
+  <div id="result"></div>
+
+  <script src="matrix.js"></script>
+  <script>
+    function calculate() {
+      const text = document.getElementById('matrix').value;
+      const output = document.getElementById('result');
+      try {
+        const matrix = parseMatrix(text);
+        const rows = evenRowsFirstGreaterLastWithAlert(matrix);
+        if (rows === null) {
+          output.textContent = 'Ошибка ввода — смотрите предупреждение alert';
+        } else if (rows.length === 0) {
+          output.textContent = 'Подходящих чётных строк нет';
+        } else {
+          output.textContent = 'Подходящие строки:\n' + rows.map(function (row) {
+            return row.join(' ');
+          }).join('\n');
+        }
+      } catch (error) {
+        alert(error.message);
+        output.textContent = 'Ошибка ввода — смотрите предупреждение alert';
+      }
+    }
+  </script>
+</body>
+</html>

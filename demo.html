@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Практические задания к экзамену — демонстрация с alert</title>
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; background: #f4f6fb; color: #1b2430; }
+    h1 { margin: 0 0 8px; }
+    p.lead { margin: 0 0 20px; color: #4a5568; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: #fff; border: 1px solid #dce3ee; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    .card h2 { font-size: 15px; margin: 0 0 10px; }
+    .card .hint { font-size: 12px; color: #6b7280; margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: #374151; margin-bottom: 4px; }
+    input, textarea, select { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; margin-bottom: 8px; }
+    textarea { min-height: 62px; resize: vertical; }
+    button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; font: inherit; }
+    button:hover { background: #1d4ed8; }
+    .result { margin-top: 8px; font-size: 13px; min-height: 18px; word-break: break-word; }
+    .ok { color: #047857; }
+    .err { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>Практические задания к экзамену</h1>
+  <p class="lead">Введите данные и нажмите «Выполнить». При некорректном вводе показывается настоящий <code>alert()</code>.</p>
+  <div id="grid" class="grid"></div>
+
+  <script src="src/solutions.js"></script>
+  <script>
+    function parseArray(text) {
+      const trimmed = String(text).trim();
+      if (trimmed === '') return [];
+      return trimmed.split(/[,;\s]+/).filter(Boolean).map(Number);
+    }
+
+    function parseMatrix(text) {
+      const rows = String(text).trim().split(/[\n;]+/).map((r) => r.trim()).filter(Boolean);
+      return rows.map((row) => row.split(/[,\s]+/).filter(Boolean).map(Number));
+    }
+
+    function fmt(value) {
+      return typeof value === 'string' ? value : JSON.stringify(value);
+    }
+
+    const demos = [
+      { title: '1. Сложение A + B', inputs: [{ label: 'A', value: '2' }, { label: 'B', value: '3' }],
+        run: (v) => task01Addition.add(v[0], v[1]) },
+      { title: '2. Вычитание A - B', inputs: [{ label: 'A', value: '10' }, { label: 'B', value: '4' }],
+        run: (v) => task02Subtraction.subtract(v[0], v[1]) },
+      { title: '3. Умножение A * B', inputs: [{ label: 'A', value: '6' }, { label: 'B', value: '7' }],
+        run: (v) => task03Multiplication.multiply(v[0], v[1]) },
+      { title: '4. Деление A / B', inputs: [{ label: 'A', value: '7' }, { label: 'B', value: '2' }],
+        run: (v) => task04Division.divide(v[0], v[1]) },
+      { title: '5. Возведение A в степень N', inputs: [{ label: 'A', value: '2' }, { label: 'N', value: '3' }],
+        run: (v) => task05Power.power(v[0], v[1]) },
+      { title: '6. Калькулятор: операция, A, B', inputs: [{ label: 'Операция (+, -, *, /)', value: '+' }, { label: 'A', value: '2' }, { label: 'B', value: '3' }],
+        run: (v) => task06Calculator.calculate(v[0].trim(), v[1], v[2]) },
+      { title: '7. Умножение модулей |A| * |B|', inputs: [{ label: 'A', value: '-4' }, { label: 'B', value: '5' }],
+        run: (v) => task07AbsMultiplication.multiplyAbs(v[0], v[1]) },
+      { title: '8. mathTest(a) = a + 30', inputs: [{ label: 'A', value: '0' }],
+        run: (v) => task08MathTest1.mathTest(v[0]) },
+      { title: '9. mathTest(a) = 15 * a', inputs: [{ label: 'A', value: '2' }],
+        run: (v) => task09MathTest2.mathTest(v[0]) },
+      { title: '10. Увеличение на чётные значения 5 раз', inputs: [{ label: 'A', value: '0' }],
+        run: (v) => task10EvenIncrement.increaseByEven(v[0]) },
+
+      { title: '11. Пароль: длина >= 8', inputs: [{ label: 'Пароль', value: '12345678' }],
+        run: (v) => { task11PasswordLength.validatePasswordLength(v[0]); return 'Пароль корректен'; } },
+      { title: '12. Пароль: >= 8, заглавная и строчная латиница', inputs: [{ label: 'Пароль', value: 'Password' }],
+        run: (v) => { task12PasswordCase.validatePasswordCase(v[0]); return 'Пароль корректен'; } },
+      { title: '13. Пароль: >= 9 и минимум 2 спецсимвола', inputs: [{ label: 'Пароль', value: 'Abcdef1!?' }],
+        run: (v) => { task13PasswordSpecial.validatePasswordSpecial(v[0]); return 'Пароль корректен'; } },
+      { title: '14. Логин: <= 15, латиница, цифры в конце', inputs: [{ label: 'Логин', value: 'Admin123' }],
+        run: (v) => { task14Login.validateLogin(v[0]); return 'Логин корректен'; } },
+      { title: '15. E-mail: @ и английская раскладка', inputs: [{ label: 'E-mail', value: 'user@mail.ru' }],
+        run: (v) => { task15Email.validateEmail(v[0]); return 'E-mail корректен'; } },
+      { title: '16. Телефон: ровно 10 цифр', inputs: [{ label: 'Телефон', value: '1234567890' }],
+        run: (v) => { task16Phone.validatePhone(v[0]); return 'Телефон корректен'; } },
+
+      { title: '17. Минимум в массиве из 7 целых чисел', inputs: [{ label: 'Массив через запятую', value: '5, 3, 9, 1, 7, 2, 8' }], type: 'array',
+        run: (v) => task17Min7.findMin7(parseArray(v[0])) },
+      { title: '18. Максимум в массиве из 8 целых чисел', inputs: [{ label: 'Массив через запятую', value: '5, 3, 9, 1, 7, 2, 8, 4' }], type: 'array',
+        run: (v) => task18Max8.findMax8(parseArray(v[0])) },
+      { title: '19. Минимум в массиве из 9 элементов', inputs: [{ label: 'Массив через запятую', value: '5, 3, 9, 1, 7, 2, 8, 4, 6' }], type: 'array',
+        run: (v) => task19Min9.findMin9(parseArray(v[0])) },
+      { title: '20. Максимум в массиве из 9 элементов', inputs: [{ label: 'Массив через запятую', value: '5, 3, 9, 1, 7, 2, 8, 4, 6' }], type: 'array',
+        run: (v) => task20Max9.findMax9(parseArray(v[0])) },
+      { title: '21. Среднее массива из 5 чисел', inputs: [{ label: 'Массив через запятую', value: '1.5, 2.5, 3.5, 4.5, 5.5' }], type: 'array',
+        run: (v) => task21Average5.average5(parseArray(v[0])) },
+      { title: '22. 5x5: сумма модулей отрицательных нечётных', inputs: [{ label: 'Матрица (строки через ;)', value: '1 -3 2 4 -7; -2 -4 6 8 10; -1 0 -9 3 5; 2 4 6 8 10; -5 -11 2 -13 14' }], type: 'matrix',
+        run: (v) => task22MatrixSum.sumNegativeOddAbs(parseMatrix(v[0])) },
+      { title: '23. Произведения строк без отрицательных элементов', inputs: [{ label: 'Квадратная матрица (строки через ;)', value: '1 2 3; 4 -5 6; 7 8 9' }], type: 'matrix',
+        run: (v) => task23MatrixRowsProduct.productsOfNonNegativeRows(parseMatrix(v[0])) },
+      { title: '24. Чётные строки, где первый > последнего', inputs: [{ label: 'Матрица (строки через ;)', value: '9 0 1; 5 1 2; 7 0 8; 3 2 1' }], type: 'matrix',
+        run: (v) => task24EvenRows.evenRowsFirstGreaterLast(parseMatrix(v[0])) },
+      { title: '25. Пары похожих строк', inputs: [{ label: 'Матрица (строки через ;)', value: '1 2 3; 4 5 6; 3 2 1' }], type: 'matrix',
+        run: (v) => task25SimilarRows.findSimilarRowPairs(parseMatrix(v[0])) },
+      { title: '26. Индекс второго отрицательного (массив 9)', inputs: [{ label: 'Массив через запятую', value: '1, -2, 3, -4, 5, -6, 7, 8, 9' }], type: 'array',
+        run: (v) => task26SecondNegativeIndex.findSecondNegativeIndex(parseArray(v[0])) },
+      { title: '27. Возведение элементов массива (5) в степень', inputs: [{ label: 'Массив через запятую', value: '1, 2, 3, 4, 5' }, { label: 'Степень', value: '2' }], type: 'array',
+        run: (v) => task27PowerArray.powerEach(parseArray(v[0]), v[1]) }
+    ];
+
+    const grid = document.getElementById('grid');
+    demos.forEach((demo) => {
+      const card = document.createElement('section');
+      card.className = 'card';
+
+      const title = document.createElement('h2');
+      title.textContent = demo.title;
+      card.appendChild(title);
+
+      const inputs = [];
+      demo.inputs.forEach((input) => {
+        const label = document.createElement('label');
+        label.textContent = input.label;
+        const field = demo.type === 'matrix' ? document.createElement('textarea') : document.createElement('input');
+        field.value = input.value;
+        field.dataset.label = input.label;
+        card.appendChild(label);
+        card.appendChild(field);
+        inputs.push(field);
+      });
+
+      const button = document.createElement('button');
+      button.textContent = 'Выполнить';
+      const output = document.createElement('div');
+      output.className = 'result';
+
+      button.addEventListener('click', () => {
+        const values = inputs.map((field) => field.value);
+        const result = ExamUtils.handleWithAlert(() => demo.run(values));
+        if (result.ok) {
+          output.className = 'result ok';
+          output.textContent = 'Результат: ' + fmt(result.value);
+        } else {
+          output.className = 'result err';
+          output.textContent = 'Ошибка: ' + result.error;
+        }
+      });
+
+      card.appendChild(button);
+      card.appendChild(output);
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
